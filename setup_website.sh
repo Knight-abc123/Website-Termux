@@ -14,18 +14,110 @@ read -p "Enter port to host on [default: 8085]: " PORT
 PORT=${PORT:-8085}
 
 echo ""
-echo "Choose a homepage template style:"
-echo "  1) Style 1 (GitHub    | Dark developer & project showcase)"
-echo "  2) Style 2 (YouTube   | Dark media hub & thumbnail grid)"
-echo "  3) Style 3 (Education | Light modern showcase with stats & feature cards)"
+echo "Choose a homepage template style (Optional):"
+echo "  1) Style 1 (GitHub       | Dark developer & project showcase)"
+echo "  2) Style 2 (YouTube      | Dark media hub & thumbnail grid)"
+echo "  3) Style 3 (Edu Platform | Light modern showcase with feature cards)"
+echo "  4) Skip / None    (Leave folder empty or keep existing files)"
 echo ""
-read -p "Select template [1-3, default: 1]: " TEMPLATE_CHOICE
-TEMPLATE_CHOICE=${TEMPLATE_CHOICE:-1}
+read -p "Select option [1-4, default: 4]: " TEMPLATE_CHOICE
+TEMPLATE_CHOICE=${TEMPLATE_CHOICE:-4}
 
 mkdir -p "$SITE_DIR"
 
-# Generate chosen template
+# Generate chosen template (if not skipped)
 case "$TEMPLATE_CHOICE" in
+  1)
+    echo "Generating GitHub-style template..."
+    cat << 'CSSEOF' > "$SITE_DIR/style.css"
+:root { --bg: #0d1117; --header: #010409; --surface: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --blue: #58a6ff; --green: #238636; --green-hover: #2ea043; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.5; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.gh-header { background: var(--header); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+.gh-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); font-size: 1rem; }
+.gh-brand:hover { text-decoration: none; }
+.gh-badge { border: 1px solid var(--border); color: var(--muted); font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; }
+.gh-nav { display: flex; gap: 18px; font-size: 0.88rem; }
+.gh-nav a { color: var(--text); }
+.container { max-width: 1040px; margin: 28px auto; padding: 0 20px 60px; display: grid; grid-template-columns: 260px 1fr; gap: 28px; }
+.sidebar .avatar-box { width: 100%; aspect-ratio: 1/1; background: var(--surface); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 4rem; margin-bottom: 16px; }
+.sidebar h1 { font-size: 1.5rem; margin-bottom: 4px; }
+.sidebar .handle { color: var(--muted); font-size: 1.05rem; font-weight: 300; margin-bottom: 14px; }
+.sidebar .bio { font-size: 0.92rem; margin-bottom: 16px; color: var(--text); }
+.btn-green { display: block; text-align: center; background: var(--green); color: #fff; font-weight: 600; padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(240,246,252,0.1); font-size: 0.9rem; }
+.btn-green:hover { background: var(--green-hover); text-decoration: none; }
+.readme-box { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 24px; }
+.readme-top { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px; font-family: monospace; font-size: 0.82rem; color: var(--text); border-radius: 6px 6px 0 0; }
+.readme-body { padding: 22px; }
+.readme-body h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; }
+.readme-body p { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
+.section-label { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; }
+.repo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.repo-card { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+.repo-card h3 { font-size: 0.95rem; margin-bottom: 6px; }
+.repo-card p { color: var(--muted); font-size: 0.84rem; margin-bottom: 14px; }
+.lang { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+@media (max-width: 768px) { .container { grid-template-columns: 1fr; } .sidebar .avatar-box { width: 110px; } }
+CSSEOF
+
+    cat << 'HTMLEOF' > "$SITE_DIR/index.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__SITE_TITLE__</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="gh-header">
+    <a href="/" class="gh-brand">
+      <svg height="24" viewBox="0 0 16 16" width="24" fill="#e6edf3"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg>
+      <span>__SITE_TITLE__</span>
+      <span class="gh-badge">Self-Hosted</span>
+    </a>
+    <nav class="gh-nav">
+      <a href="#readme">Overview</a>
+      <a href="#pinned">Projects</a>
+    </nav>
+  </header>
+  <main class="container">
+    <aside class="sidebar">
+      <div class="avatar-box">⚡</div>
+      <h1>__SITE_TITLE__</h1>
+      <div class="handle">Open Source & Self-Hosted</div>
+      <p class="bio">Running live on Android via Termux & Nginx. Zero trackers, fast static delivery.</p>
+      <a href="#pinned" class="btn-green">View Projects</a>
+    </aside>
+    <section>
+      <div id="readme" class="readme-box">
+        <div class="readme-top">README.md</div>
+        <div class="readme-body">
+          <h2>Hi there 👋 Welcome to __SITE_TITLE__</h2>
+          <p>This homepage was generated cleanly with zero tracking scripts or third-party bloat.</p>
+          <p>Edit <code>index.html</code> and <code>style.css</code> inside <code>~/website</code>, or connect a GitHub repo using <code>setup_sync.sh</code>.</p>
+        </div>
+      </div>
+      <div id="pinned" class="section-label">Pinned Projects</div>
+      <div class="repo-grid">
+        <div class="repo-card">
+          <div><h3><a href="#">termux-web-host</a></h3><p>Lightweight static site hosted on an Android smartphone with Nginx.</p></div>
+          <div class="lang"><span class="dot" style="background:#89e051"></span>Shell</div>
+        </div>
+        <div class="repo-card">
+          <div><h3><a href="#">my-portfolio</a></h3><p>Personal website, notes, and open-source links.</p></div>
+          <div class="lang"><span class="dot" style="background:#e34c26"></span>HTML / CSS</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+HTMLEOF
+    ;;
   2)
     echo "Generating YouTube-style template..."
     cat << 'CSSEOF' > "$SITE_DIR/style.css"
@@ -117,7 +209,6 @@ CSSEOF
 </html>
 HTMLEOF
     ;;
-
   3)
     echo "Generating NepalAmer-style template..."
     cat << 'CSSEOF' > "$SITE_DIR/style.css"
@@ -211,103 +302,17 @@ CSSEOF
 </html>
 HTMLEOF
     ;;
-
   *)
-    echo "Generating GitHub-style template..."
-    cat << 'CSSEOF' > "$SITE_DIR/style.css"
-:root { --bg: #0d1117; --header: #010409; --surface: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --blue: #58a6ff; --green: #238636; --green-hover: #2ea043; }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.5; }
-a { color: var(--blue); text-decoration: none; }
-a:hover { text-decoration: underline; }
-.gh-header { background: var(--header); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-.gh-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); font-size: 1rem; }
-.gh-brand:hover { text-decoration: none; }
-.gh-badge { border: 1px solid var(--border); color: var(--muted); font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; }
-.gh-nav { display: flex; gap: 18px; font-size: 0.88rem; }
-.gh-nav a { color: var(--text); }
-.container { max-width: 1040px; margin: 28px auto; padding: 0 20px 60px; display: grid; grid-template-columns: 260px 1fr; gap: 28px; }
-.sidebar .avatar-box { width: 100%; aspect-ratio: 1/1; background: var(--surface); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 4rem; margin-bottom: 16px; }
-.sidebar h1 { font-size: 1.5rem; margin-bottom: 4px; }
-.sidebar .handle { color: var(--muted); font-size: 1.05rem; font-weight: 300; margin-bottom: 14px; }
-.sidebar .bio { font-size: 0.92rem; margin-bottom: 16px; color: var(--text); }
-.btn-green { display: block; text-align: center; background: var(--green); color: #fff; font-weight: 600; padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(240,246,252,0.1); font-size: 0.9rem; }
-.btn-green:hover { background: var(--green-hover); text-decoration: none; }
-.readme-box { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 24px; }
-.readme-top { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px; font-family: monospace; font-size: 0.82rem; color: var(--text); border-radius: 6px 6px 0 0; }
-.readme-body { padding: 22px; }
-.readme-body h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; }
-.readme-body p { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
-.section-label { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; }
-.repo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-.repo-card { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
-.repo-card h3 { font-size: 0.95rem; margin-bottom: 6px; }
-.repo-card p { color: var(--muted); font-size: 0.84rem; margin-bottom: 14px; }
-.lang { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); }
-.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-@media (max-width: 768px) { .container { grid-template-columns: 1fr; } .sidebar .avatar-box { width: 110px; } }
-CSSEOF
-
-    cat << 'HTMLEOF' > "$SITE_DIR/index.html"
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>__SITE_TITLE__</title>
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body>
-  <header class="gh-header">
-    <a href="/" class="gh-brand">
-      <svg height="24" viewBox="0 0 16 16" width="24" fill="#e6edf3"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg>
-      <span>__SITE_TITLE__</span>
-      <span class="gh-badge">Self-Hosted</span>
-    </a>
-    <nav class="gh-nav">
-      <a href="#readme">Overview</a>
-      <a href="#pinned">Projects</a>
-    </nav>
-  </header>
-  <main class="container">
-    <aside class="sidebar">
-      <div class="avatar-box">⚡</div>
-      <h1>__SITE_TITLE__</h1>
-      <div class="handle">Open Source & Self-Hosted</div>
-      <p class="bio">Running live on Android via Termux & Nginx. Zero trackers, fast static delivery.</p>
-      <a href="#pinned" class="btn-green">View Projects</a>
-    </aside>
-    <section>
-      <div id="readme" class="readme-box">
-        <div class="readme-top">README.md</div>
-        <div class="readme-body">
-          <h2>Hi there 👋 Welcome to __SITE_TITLE__</h2>
-          <p>This homepage was generated cleanly with zero tracking scripts or third-party bloat.</p>
-          <p>Edit <code>index.html</code> and <code>style.css</code> inside <code>~/website</code>, or connect a GitHub repo using <code>setup_sync.sh</code>.</p>
-        </div>
-      </div>
-      <div id="pinned" class="section-label">Pinned Projects</div>
-      <div class="repo-grid">
-        <div class="repo-card">
-          <div><h3><a href="#">termux-web-host</a></h3><p>Lightweight static site hosted on an Android smartphone with Nginx.</p></div>
-          <div class="lang"><span class="dot" style="background:#89e051"></span>Shell</div>
-        </div>
-        <div class="repo-card">
-          <div><h3><a href="#">my-portfolio</a></h3><p>Personal website, notes, and open-source links.</p></div>
-          <div class="lang"><span class="dot" style="background:#e34c26"></span>HTML / CSS</div>
-        </div>
-      </div>
-    </section>
-  </main>
-</body>
-</html>
-HTMLEOF
+    echo "Skipping templates. Leaving $SITE_DIR empty/untouched."
     ;;
 esac
 
-# Safely inject custom site title
-SAFE_TITLE=$(printf '%s\n' "$SITE_TITLE" | sed 's/[&/\]/\\&/g')
-sed -i "s/__SITE_TITLE__/$SAFE_TITLE/g" "$SITE_DIR/index.html"
+# Inject custom site title if template was generated
+if [ "$TEMPLATE_CHOICE" != "4" ] && [ -f "$SITE_DIR/index.html" ]; then
+    SAFE_TITLE=$(printf '%s\n' "$SITE_TITLE" | sed 's/[&/\]/\\&/g')
+    sed -i "s/__SITE_TITLE__/$SAFE_TITLE/g" "$SITE_DIR/index.html"
+fi
+
 chmod -R 755 "$SITE_DIR"
 
 # Save website config
@@ -375,4 +380,4 @@ EOF
 
 nginx -t
 echo ""
-echo "Website ready in $SITE_DIR! Run ./start_website.sh to launch."
+echo "Website setup complete in $SITE_DIR! Run ./start_website.sh to launch."
